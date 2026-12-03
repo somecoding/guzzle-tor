@@ -1,6 +1,5 @@
 {
     "name": "somecoding/guzzle-tor",
-    "version": "2.0.0",
     "type": "library",
     "description": "This Guzzle middleware allows to use Tor client as a proxy",
     "keywords": ["Guzzle", "Tor", "Onion"],
