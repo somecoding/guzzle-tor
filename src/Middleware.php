@@ -33,7 +33,7 @@ class Middleware
 
                 if (array_key_exists('tor_new_identity', $options) && $options['tor_new_identity']) {
                     try {
-                        self::requireNewTorIdentity($torControl, $options);
+                        self::requireNewTorIdentity($torControl, $options, $request);
                     } catch (GuzzleException $e) {
                         if (@$options['tor_new_identity_exception']) {
                             throw $e;
@@ -46,7 +46,7 @@ class Middleware
         };
     }
 
-    private static function requireNewTorIdentity($torControl, $options)
+    private static function requireNewTorIdentity($torControl, $options, RequestInterface $request)
     {
         list($ip, $port) = explode(':', $torControl);
 
@@ -56,21 +56,21 @@ class Middleware
 
         $socket = @fsockopen($ip, $port, $errNo, $errStr, $timeout);
         if (!$socket) {
-            throw new TorNewIdentityException("Could not connect to Tor client on $torControl: $errNo $errStr");
+            throw new TorNewIdentityException("Could not connect to Tor client on $torControl: $errNo $errStr", $request);
         }
 
         fputs($socket, "AUTHENTICATE \"$password\"\r\n");
         $response = fread($socket, 1024);
         $code = explode(' ', $response, 2)[0];
         if (self::TOR_OK != $code) {
-            throw new TorNewIdentityException("Could not authenticate on Tor client, response: $response");
+            throw new TorNewIdentityException("Could not authenticate on Tor client, response: $response", $request);
         }
 
         fputs($socket, "signal NEWNYM\r\n");
         $response = fread($socket, 1024);
         $code = explode(' ', $response, 2)[0];
         if (self::TOR_OK != $code) {
-            throw new TorNewIdentityException("Could not get new identity, response: $response");
+            throw new TorNewIdentityException("Could not get new identity, response: $response", $request);
         }
 
         fclose($socket);

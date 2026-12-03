@@ -33,6 +33,9 @@ class MiddlewareTest extends TestCase
         );
     }
 
+    /**
+     * @group integration
+     */
     public function testIsTorUsed()
     {
         $stack = new HandlerStack();
@@ -46,6 +49,9 @@ class MiddlewareTest extends TestCase
         $this->assertEquals(true, $torInfo['tor']);
     }
 
+    /**
+     * @group integration
+     */
     public function testNewIdentity()
     {
         $stack = new HandlerStack();

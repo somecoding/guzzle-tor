@@ -1,7 +1,13 @@
 # GuzzleTor
-[![Build Status](https://travis-ci.org/megahertz/guzzle-tor.svg?branch=master)](https://travis-ci.org/megahertz/guzzle-tor)
 
 This [Guzzle](https://github.com/guzzle/guzzle) middleware allows to use Tor client as a proxy
+
+## Version 2.0.0
+
+Requires PHP 7.4 or newer, the cURL extension, and Guzzle ^8.6.2.
+Proxy defaults, request option overrides, and Tor identity switching are unchanged.
+As required by Guzzle 8, TorNewIdentityException now receives the failed request
+as its second constructor argument, available through getRequest().
 
 ```php
 function get_tor_ip()
@@ -23,18 +29,24 @@ function get_tor_ip()
 
 ## Get started
 
-1. Install composer 
-  
-  Follow the instruction at https://getcomposer.org/download/
-
-2. Install guzzle-tor
-  ```bash
-  php composer.phar require megahertz/guzzle-tor
+1. Add this repository to your project's `composer.json` so Composer installs this fork rather than the original `megahertz/guzzle-tor` package:
+  ```json
+  {
+    "repositories": [
+      {
+        "type": "vcs",
+        "url": "https://github.com/somecoding/guzzle-tor"
+      }
+    ]
+  }
   ```
+  The repository must be pushed and accessible to Composer. Commit and push the local changes before installing them from `master`; install a tagged release once one is published.
+
+2. In your application's directory, run `composer require somecoding/guzzle-tor:dev-master`.
   
 3. (optional) Copy an example and run
   ```bash
-  cp vendor/megahertz/guzzle-tor/example.php example.php
+  cp vendor/somecoding/guzzle-tor/example.php example.php
   php example.php
   ```
 
@@ -63,6 +75,36 @@ services:
     GuzzleHttp\Client: '@app.client'
 
 ```
+
+## Laravel
+
+Laravel automatically discovers and registers `GuzzleTor\\TorServiceProvider` after the Composer installation above. No manual provider registration is needed.
+
+Publish the configuration file if you want to customize the Tor endpoints or Guzzle client options:
+
+```bash
+php artisan vendor:publish --tag=guzzle-tor-config
+```
+
+The provider registers a dedicated client as `guzzle-tor.client`, leaving Laravel's default Guzzle client bindings untouched:
+
+```php
+$client = app('guzzle-tor.client');
+$response = $client->get('https://check.torproject.org/');
+```
+
+The published `config/guzzle-tor.php` accepts `proxy`, `tor_control`, and a `client` array of Guzzle options. Request-level Guzzle options continue to override the middleware's proxy defaults.
+
+## Tests and pull requests
+
+The GitHub Actions job `Unit tests` runs on every pull request:
+
+```bash
+vendor/bin/phpunit --exclude-group integration
+```
+
+The `integration` group contains the two live tests that require a running Tor proxy and internet access; run those separately with `vendor/bin/phpunit --group integration`.
+To block merging until tests pass, enable a branch protection rule or ruleset for the target branch, require pull requests and status checks, and select `Unit tests` as a required check after its first run. The workflow alone does not enforce branch protection.
 
 
 ## Options
